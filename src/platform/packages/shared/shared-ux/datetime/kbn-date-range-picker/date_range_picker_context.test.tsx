@@ -25,6 +25,7 @@ interface SetupProps {
   roundRelativeTime?: boolean;
   minDate?: string;
   maxDate?: string;
+  now?: number;
 }
 
 const setup = ({
@@ -32,6 +33,7 @@ const setup = ({
   roundRelativeTime = false,
   minDate,
   maxDate,
+  now,
 }: SetupProps = {}) => {
   const onChange = jest.fn<void, Parameters<DateRangePickerProps['onChange']>>();
   const { result } = renderHook(() => useDateRangePickerContext(), {
@@ -40,6 +42,7 @@ const setup = ({
         defaultValue={defaultValue}
         minDate={minDate}
         maxDate={maxDate}
+        now={now}
         onChange={onChange}
         settings={{ roundRelativeTime }}
         onSettingsChange={() => {}}
@@ -82,6 +85,25 @@ describe('DateRangePickerProvider', () => {
       expect(onChange).toHaveBeenLastCalledWith(
         expect.objectContaining({ isInvalid: true, invalidReason: 'startAfterEnd' })
       );
+    });
+  });
+
+  describe('now', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('resolves the displayed range against it, and the applied range against the clock', () => {
+      const loadedAt = new Date('2025-01-01T10:00:00Z');
+      const currentTime = new Date('2025-01-01T11:00:00Z');
+      jest.useFakeTimers().setSystemTime(currentTime);
+      const { result, onChange } = setup({ now: loadedAt.getTime() });
+      expect(result.current.timeRange.endDate).toEqual(loadedAt);
+
+      act(() => result.current.applyRange());
+
+      expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ endDate: currentTime }));
+      expect(result.current.timeRange.endDate).toEqual(loadedAt);
     });
   });
 

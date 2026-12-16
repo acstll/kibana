@@ -230,6 +230,7 @@ export function DateRangePickerProvider({
   onRefresh,
   refreshEpoch,
   resolveEpoch,
+  now,
   prependBasePath: prependBasePathProp,
   canAccessAdvancedSettings = false,
 }: PropsWithChildren<DateRangePickerProps>) {
@@ -280,7 +281,8 @@ export function DateRangePickerProvider({
   const { timeRange, dateLimits } = useResolvedTimeRange(
     text,
     transformOptions,
-    `${refreshEpoch}:${resolveEpoch}:${resolveCount}`
+    `${refreshEpoch}:${resolveEpoch}:${resolveCount}`,
+    now
   );
   const displayText = useMemo(
     () => timeRangeToDisplayText(timeRange, transformOptions),

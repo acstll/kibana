@@ -29,12 +29,13 @@ describe('useResolvedTimeRange', () => {
     text: string;
     resolveKey: string;
     options?: TimeRangeTransformOptions;
+    now?: number;
   }
 
   const renderResolvedTimeRange = (initialProps: HookProps) =>
     renderHook(
-      ({ text, resolveKey, options = transformOptions }: HookProps) =>
-        useResolvedTimeRange(text, options, resolveKey),
+      ({ text, resolveKey, options = transformOptions, now }: HookProps) =>
+        useResolvedTimeRange(text, options, resolveKey, now),
       { initialProps }
     );
 
@@ -100,5 +101,40 @@ describe('useResolvedTimeRange', () => {
 
     expect(result.current.timeRange.start).toBe('now-15m/s');
     expect(result.current.timeRange.endDate).toEqual(laterNow);
+  });
+
+  describe('with `now`', () => {
+    const options: TimeRangeTransformOptions = { minDate: 'now-15m', maxDate: 'now' };
+    const props = { text: 'last 15 minutes', resolveKey: 'a', options };
+
+    it('resolves the range and its limits against it instead of the clock', () => {
+      jest.setSystemTime(laterNow);
+      const { result } = renderResolvedTimeRange({ ...props, now: initialNow.getTime() });
+
+      expect(result.current.timeRange.endDate).toEqual(initialNow);
+      expect(result.current.timeRange.isInvalid).toBe(false);
+      expect(result.current.dateLimits).toEqual({
+        minDate: new Date('2026-06-04T11:45:00.000Z'),
+        maxDate: initialNow,
+      });
+    });
+
+    it('re-resolves against the clock once it is cleared', () => {
+      jest.setSystemTime(laterNow);
+      const { result, rerender } = renderResolvedTimeRange({ ...props, now: initialNow.getTime() });
+
+      rerender(props);
+
+      expect(result.current.timeRange.endDate).toEqual(laterNow);
+      expect(result.current.dateLimits.maxDate).toEqual(laterNow);
+    });
+
+    it('re-resolves when it changes', () => {
+      const { result, rerender } = renderResolvedTimeRange({ ...props, now: initialNow.getTime() });
+
+      rerender({ ...props, now: laterNow.getTime() });
+
+      expect(result.current.timeRange.endDate).toEqual(laterNow);
+    });
   });
 });

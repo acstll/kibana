@@ -240,6 +240,13 @@ export interface DateRangePickerProps {
    */
   resolveEpoch?: number;
   /**
+   * Time, in epoch milliseconds, that the displayed range resolves against instead of the
+   * current time. Use it while the host shows data loaded earlier (e.g. cached results), so
+   * relative bounds (e.g. `now-15m`) and relative `minDate` / `maxDate` match that data.
+   * Ranges passed to `onChange` always resolve against the current time.
+   */
+  now?: number;
+  /**
    * Prepends the Kibana server `basePath` to an internal URL path.
    * Typically provided as `core.http.basePath.prepend`.
    * When omitted, paths are used as-is.
